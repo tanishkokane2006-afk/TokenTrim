@@ -3,7 +3,7 @@
 TokenTrim is a free, zero-login LLM cost audit tool built for engineering leaders and AI product teams at seed-to-Series B startups. Visitors describe their AI workloads in plain English or enter token volumes across six providers to receive a deterministic, non-double-counted savings roadmap, an optional emailed report, and a shareable public URL with a dynamic Open Graph summary card.
 
 - **Live URL:** https://token-trim-lqz1.vercel.app/
-- **Demo Video:** `[TODO: user to add demo video URL]`
+- **Demo Video:** https://drive.google.com/file/d/1p5HnsU8KrTAtf5_lLC-cBW616YtFjM68/view?usp=sharing 
 
 ## Problem
 
@@ -30,9 +30,17 @@ Every report runs through [`src/lib/cost-engine.ts`](src/lib/cost-engine.ts) (pu
 
 ## Screenshots
 
-1. **Workload Intake & Multi-Line Builder** — `[TODO: user to capture docs/screenshots/01-intake-builder.png]`
-2. **Savings Report, Lever Chart & Per-Line Breakdown** — `[TODO: user to capture docs/screenshots/02-savings-report.png]`
-3. **Shareable Public Report & Dynamic OG Card** — `[TODO: user to capture docs/screenshots/03-shareable-og.png]`
+1. **Workload Intake & Multi-Line Builder**
+
+   ![Workload Intake and Multi-Line Builder](docs/screenshots/01-intake-builder.png)
+
+2. **Savings Report, Lever Chart & Per-Line Breakdown**
+
+   ![Savings Report, Lever Chart and Per-Line Breakdown](docs/screenshots/02-savings-report.png)
+
+3. **Shareable Public Report & Dynamic OG Card**
+
+   ![Shareable Public Report and Growth Loop CTA](docs/screenshots/03-shareable-og.png)
 
 ## Quick Start
 
