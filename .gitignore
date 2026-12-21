@@ -32,6 +32,11 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Local Antigravity / Neon workspace state
+.agents/
+.neon/
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+.neon
