@@ -35,3 +35,25 @@ All automated tests run via **Vitest** (`npm test` / `npm run test`). No API key
 ```bash
 npm test
 ```
+
+## Live Integration, Edge-Case & Lighthouse Verification (`2026-12-21`)
+
+Executed against a clean production build (`next build` + `next start`) pointed at the Neon `dev` branch (`br-solitary-sea-bihgzxxr`) and offline in-memory mode:
+
+- **End-to-End `dev` Branch Flow:**
+  - `GET /api/health` returned `200` (`databaseConfigured: true`, `aiAvailable: true`, `dailyCapUsd: 2`, `capReached: false`).
+  - Clicked **Support Bot + Nightly Tagging** -> report rendered (`baseline: $1,137.00/mo -> optimized: $15.81/mo`, `$13,454.32/yr` savings).
+  - Clicked **Extract Workload Fields** (1 live `gemini-3.1-flash-lite` call) -> `200 OK` extracting 2 lines (`gpt-6.3-astra` chat + `gpt-6-luna` nightly classification) with `Inferred` field badges shown before calculation.
+  - Submitted lead form (`test@example.com`) -> `200 OK`, persisted row in `reports` (`slug: 7JvnIfhtOfjS`) and `leads`, and rendered `/r/7JvnIfhtOfjS` with PII (`email`, `company`) stripped and `"Check your own stack"` CTA visible (`0` browser page errors).
+- **Edge Cases & Abuse Limits:**
+  - Empty intake (`""`) -> `400 VALIDATION_ERROR` (friendly message, no stack trace).
+  - Invalid lead email (`"invalid-email"`) -> `400` (`"Enter a valid email address"`, no stack trace).
+  - Rapid 11 requests on `/api/intake` (`198.51.100.99`) -> `rate_limits.request_count = 11`, HTTP `429 RATE_LIMITED`.
+  - Daily spend cap simulated at `$2.00/day` in `daily_llm_spend` -> HTTP `429 DAILY_CAP_REACHED` (`0` live Gemini calls burned; row restored cleanly afterwards).
+- **Offline Production Smoke (`AI_ENABLED=false`, `ALLOW_IN_MEMORY_DB=true`):**
+  - `GET /api/health` -> `200` (`inMemoryFallbackActive: true`, `aiDisabledByEnv: true`); `POST /api/intake` -> `503 AI_DISABLED`; `/r/[slug]/opengraph-image` -> `200 image/png` (`42,788` bytes).
+- **Mobile Lighthouse Audit ([`docs/lighthouse-mobile.json`](docs/lighthouse-mobile.json)):**
+  - Performance: **92** | Accessibility: **100** | Best Practices: **100** (FCP `0.9 s`, LCP `0.9 s`, TBT `340 ms`, CLS `0`).
+- **Known Limitations:**
+  - `RESEND_API_KEY` is not yet configured locally (`emailSent: false`, `"RESEND_API_KEY not configured"` returned cleanly); configure Resend before relying on transactional email delivery.
+  - Earlier intake run with a modified prompt returned `422 PARSE_FAILED`; `/api/intake` now logs upstream HTTP status and surfaces HTTP `429 PROVIDER_QUOTA_EXCEEDED` explicitly on provider quota/rate-limit errors without retrying.

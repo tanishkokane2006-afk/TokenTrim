@@ -14,7 +14,7 @@ Why not DAU? An LLM cost optimizer is an episodic workflow—engineering leaders
 
 ## What to Instrument First (Day-1 Analytics Events)
 
-1. `intake_submitted` & `intake_fallback_triggered` (tracks whether AI parsing succeeds, times out, or hits the $5/day cap).
+1. `intake_submitted` & `intake_fallback_triggered` (tracks whether AI parsing succeeds, times out, or hits the $2/day app spend cap).
 2. `report_calculated` with properties: `line_count`, `baseline_monthly_usd`, `savings_monthly_usd`, `savings_bucket` (`<50`, `50-1000`, `>1000`).
 3. `lead_captured` with properties: `has_company`, `spend_band`, `notify_price_drops`.
 4. `public_report_viewed` & `public_cta_clicked` on `/r/[slug]` (tracks the growth loop).

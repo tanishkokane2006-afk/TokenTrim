@@ -1,0 +1,17 @@
+{
+  "auditedAt": "2026-12-21T15:33:56.494Z",
+  "url": "https://token-trim-lqz1.vercel.app/",
+  "formFactor": "mobile",
+  "scores": {
+    "performance": 85,
+    "accessibility": 100,
+    "bestPractices": 100
+  },
+  "metrics": {
+    "firstContentfulPaint": "2.1 s",
+    "largestContentfulPaint": "2.1 s",
+    "totalBlockingTime": "330 ms",
+    "cumulativeLayoutShift": "0",
+    "speedIndex": "5.4 s"
+  }
+}
