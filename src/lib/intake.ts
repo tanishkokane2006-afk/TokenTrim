@@ -2,6 +2,21 @@ import { z } from "zod";
 import { MODEL_BY_ID, MODELS } from "./models";
 import { IntakeLLMResponseSchema, type IntakeLLMResponse } from "./types";
 
+export class UpstreamLlmError extends Error {
+  status: number;
+  isQuotaError: boolean;
+
+  constructor(provider: string, status: number, bodySnippet = "") {
+    const isQuotaError =
+      status === 429 ||
+      /RESOURCE_EXHAUSTED|quota exceeded|rate limit/i.test(bodySnippet);
+    super(`${provider} API returned ${status}${isQuotaError ? " (quota/rate limit)" : ""}`);
+    this.name = "UpstreamLlmError";
+    this.status = status;
+    this.isQuotaError = isQuotaError;
+  }
+}
+
 export const MAX_INTAKE_CHARS = 1000;
 export const DEFAULT_DAILY_SPEND_CAP_USD = 2.0;
 export const HARD_PROVIDER_CEILING_USD = 5.0;
@@ -163,7 +178,8 @@ export async function callIntakeLlm(description: string): Promise<LlmCallResult>
       signal: timeoutSignal,
     });
     if (!res.ok) {
-      throw new Error(`Anthropic API returned ${res.status}`);
+      const errText = await res.text().catch(() => "");
+      throw new UpstreamLlmError("Anthropic", res.status, errText.slice(0, 300));
     }
     const data = (await res.json()) as {
       content?: Array<{ type: string; text?: string }>;
@@ -177,7 +193,7 @@ export async function callIntakeLlm(description: string): Promise<LlmCallResult>
   }
 
   if (provider === "gemini") {
-    const model = process.env.LLM_MODEL?.trim() || "gemini-3.5-flash-lite";
+    const model = process.env.LLM_MODEL?.trim() || "gemini-3.1-flash-lite";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model,
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -196,7 +212,8 @@ export async function callIntakeLlm(description: string): Promise<LlmCallResult>
       signal: timeoutSignal,
     });
     if (!res.ok) {
-      throw new Error(`Gemini API returned ${res.status}`);
+      const errText = await res.text().catch(() => "");
+      throw new UpstreamLlmError("Gemini", res.status, errText.slice(0, 300));
     }
     const data = (await res.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
@@ -230,7 +247,8 @@ export async function callIntakeLlm(description: string): Promise<LlmCallResult>
     signal: timeoutSignal,
   });
   if (!res.ok) {
-    throw new Error(`OpenAI API returned ${res.status}`);
+    const errText = await res.text().catch(() => "");
+    throw new UpstreamLlmError("OpenAI", res.status, errText.slice(0, 300));
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;

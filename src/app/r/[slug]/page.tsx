@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { ReportView } from "@/components/ReportView";
 import { getPublicReportBySlug } from "@/lib/db";
+import { resolveAppBaseUrl } from "@/lib/url";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -27,9 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const { totals } = data.report;
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000"
-  ).replace(/\/$/, "");
+  const baseUrl = resolveAppBaseUrl();
   const ogImageUrl = `${baseUrl}/r/${slug}/opengraph-image`;
   const title = `Save ${fmtMoney(totals.annualSavings)}/yr (${totals.savingsPct.toFixed(0)}% off) on LLM Spend`;
   const description = `Monthly LLM bill reduced from ${fmtMoney(totals.baselineCost)}/mo to ${fmtMoney(totals.finalCost)}/mo across ${data.report.lines.length} workload(s).`;

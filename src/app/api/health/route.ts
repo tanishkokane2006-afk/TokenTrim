@@ -26,17 +26,32 @@ export async function GET() {
   const aiConfigured = isAiIntakeEnabled();
   const dailyCapUsd = getDailySpendCapUsd();
   let capReached = false;
+  let databaseReachable = !databaseConfigured;
 
   try {
     const spent = await getDailyLlmSpendUsd();
     capReached = spent >= dailyCapUsd;
+    databaseReachable = true;
   } catch {
+    if (databaseConfigured) {
+      return NextResponse.json(
+        {
+          ok: false,
+          databaseConfigured: true,
+          databaseReachable: false,
+          error:
+            "Postgres connection failed. Verify DATABASE_URL is a valid pooled Postgres URI.",
+        },
+        { status: 503 },
+      );
+    }
     capReached = false;
   }
 
   return NextResponse.json({
     ok: true,
     databaseConfigured,
+    databaseReachable,
     inMemoryFallbackActive: !databaseConfigured,
     aiAvailable: aiFlagEnabled && aiConfigured && !capReached,
     aiDisabledByEnv: !aiFlagEnabled,

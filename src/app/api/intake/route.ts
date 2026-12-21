@@ -7,6 +7,7 @@ import {
 } from "@/lib/db";
 import {
   IntakeRequestSchema,
+  UpstreamLlmError,
   WORST_CASE_INTAKE_COST_USD,
   callIntakeLlm,
   getDailySpendCapUsd,
@@ -119,7 +120,32 @@ export async function POST(request: Request) {
       extracted,
     });
   } catch (err) {
-    await reconcileDailyLlmBudgetUsd(WORST_CASE_INTAKE_COST_USD, 0.005).catch(() => {});
+    if (err instanceof UpstreamLlmError) {
+      console.warn("[intake] upstream LLM failure", {
+        status: err.status,
+        isQuotaError: err.isQuotaError,
+      });
+      await reconcileDailyLlmBudgetUsd(
+        WORST_CASE_INTAKE_COST_USD,
+        err.isQuotaError ? 0 : 0.005,
+      ).catch(() => {});
+      if (err.isQuotaError) {
+        return NextResponse.json(
+          {
+            error:
+              "Upstream AI intake quota or rate limit was reached. Please use the manual workload builder below.",
+            code: "PROVIDER_QUOTA_EXCEEDED",
+          },
+          { status: 429 },
+        );
+      }
+    } else {
+      console.warn("[intake] parse or timeout failure", {
+        errorName: err instanceof Error ? err.name : "UnknownError",
+      });
+      await reconcileDailyLlmBudgetUsd(WORST_CASE_INTAKE_COST_USD, 0.005).catch(() => {});
+    }
+
     const message =
       err instanceof Error && err.name === "TimeoutError"
         ? "AI intake timed out. Please fill in your workload manually below."

@@ -24,8 +24,22 @@ export class DatabaseNotConfiguredError extends Error {
   }
 }
 
+function getCleanDatabaseUrl(): string {
+  let raw = process.env.DATABASE_URL?.trim() ?? "";
+  if (!raw) return "";
+  raw = raw.replace(/^DATABASE_URL=/i, "").trim();
+  raw = raw.replace(/^psql\s+/i, "").trim();
+  if (
+    (raw.startsWith('"') && raw.endsWith('"')) ||
+    (raw.startsWith("'") && raw.endsWith("'"))
+  ) {
+    raw = raw.slice(1, -1).trim();
+  }
+  return raw;
+}
+
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(getCleanDatabaseUrl());
 }
 
 export function isInMemoryFallbackAllowed(): boolean {
@@ -36,7 +50,7 @@ export function isInMemoryFallbackAllowed(): boolean {
 }
 
 function getPoolOrThrow(): Pool | null {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = getCleanDatabaseUrl();
   if (!connectionString) {
     if (!isInMemoryFallbackAllowed()) {
       throw new DatabaseNotConfiguredError();

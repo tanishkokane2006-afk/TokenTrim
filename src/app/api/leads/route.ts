@@ -10,14 +10,10 @@ import { sendReportEmail } from "@/lib/email";
 import { getModelOrThrow } from "@/lib/models";
 import { getClientIp } from "@/lib/rate-limit";
 import { LeadCaptureRequestSchema } from "@/lib/types";
+import { resolveAppBaseUrl } from "@/lib/url";
 
 function getAppBaseUrl(request: Request): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured) {
-    return configured.replace(/\/$/, "");
-  }
-  const url = new URL(request.url);
-  return `${url.protocol}//${url.host}`;
+  return resolveAppBaseUrl(request.url);
 }
 
 export async function POST(request: Request) {

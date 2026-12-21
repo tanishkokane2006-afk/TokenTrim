@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { resolveAppBaseUrl } from "@/lib/url";
 import "./globals.css";
 
-const appUrl =
-  process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
+const appUrl = resolveAppBaseUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
